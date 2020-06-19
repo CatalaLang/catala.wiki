@@ -81,10 +81,12 @@ Gamma = Gamma_x; Gamma_y
 ----------------------------------------------------
 Delta |- (definition x d_1,...,d_n) ok in S => Delta'
 
+
+      Delta = Delta1,S->Gamma,Delta2
         Gamma = Gamma_x;Gamma_y
           not (y \in Gamma_y)
  forall j, \forall i' \in free_variables(d_j), 
-          Delta |- i' ok in S
+Delta1,S->(Gamma_x;Gamma_y, y),Delta2 |- i' ok in S
 -----------------------------------------------------------
 Delta |- (definition (y:S).x d_1,...,d_n) ok in S => Delta
 
