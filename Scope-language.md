@@ -55,13 +55,13 @@ The typing judgements:
 #### Identifiers
 We need to ensure that when we encounter an identifier of the type `(y:S)...(y':S')x` appears then `x` is already present in `Delta(S')` : this introduce an ordering in scopes definitions.
 ```
-------------- (first case where we encounter x alone)
+------------- (first pattern : no subscope calling)
 Delta |- x ok
 
         i = (y:S)x
 Delta(S) = Delta_S_x; Delta_S_y
       x \in Delta_S_x
--------------------------------  (base case for the second pattern)
+-------------------------------  (base case for the second pattern : needed to ensure we cannot apply the above rule)
        Delta |- i ok
 
 Gamma = Gamma_x; Gamma_y
