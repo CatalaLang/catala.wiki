@@ -41,7 +41,7 @@ Gamma := [i]*;[(y: S)*]
 Delta := [S -> Gamma]*
 ```
 
-We refer by `Delta(S)` the `Gamma` such that `Delta = Delta'[S->Gamma]Delta''`
+We refer by `Delta(S)` the `Gamma` such that `Delta = Delta',S->Gamma,Delta''`
 
 The typing judgements:
 `Delta |- i ok`
@@ -52,7 +52,7 @@ The typing judgements:
 ### Well-formedness rules
 
 #### Identifiers
-We need to ensure that when we encounter an identifier of the type `(y:S)...(y':S')x` appears then `x` is already present in `Delta(S')` : this introduce an ordering in scopes definitions.
+We need to ensure that when we encounter an identifier of the type `(y:S).[...].(y':S').x` appears then `x` is already present in `Delta(S')` : this introduce an ordering in scopes definitions.
 ```
 ------------- (first pattern : no subscope calling)
 Delta |- x ok
