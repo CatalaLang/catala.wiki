@@ -1,10 +1,10 @@
-## Scope language formalization
+# Scope language formalization
 
-### Syntax
+## Syntax
 
 ```
 ident     i    := x   (variable of the scope)
-                | ([(y : S).]+)x (variable of inside sub-scopes)
+                | (y : S).x (variable of inside sub-scopes)
 expr      e    := ... (could be anything, where variables are ident)
 default   d    := under condition e equals e
 statement stmt := definition i [d]* (definition of a variable) 
@@ -31,7 +31,9 @@ call (y : S)
 Incorrect program (using sub-scope variable to define parent scope variable before call)
 ````
 
-### Well-formedness judgement
+## Well-formedness 
+
+### Judgements
 
 The variable context:
 
@@ -44,61 +46,89 @@ Delta := [S -> Gamma]*
 We refer by `Delta(S)` the `Gamma` such that `Delta = Delta',S->Gamma,Delta''`
 
 The typing judgements:
-`Delta |- i ok`
-`Gamma; Delta |- stmt ok => Gamma'`,
-`Gamma; Delta |- S ok => Gamma`, 
-`Delta |- p ok => Delta`.
+`Delta |- i ok in S`
+`Delta |- stmt ok in S => Delta'`,
+`Delta |- SDef ok => Delta`, 
+`|- p ok => Delta`.
 
 ### Well-formedness rules
 
 #### Identifiers
-We need to ensure that when we encounter an identifier of the type `(y:S).[...].(y':S').x` appears then `x` is already present in `Delta(S')` : this introduce an ordering in scopes definitions.
+We need to ensure that when we encounter an identifier of the type `(y:S).x` appears then `x` is already present in `Delta(S')` : this introduce an ordering in scopes definitions.
 ```
-------------- (first pattern : no subscope calling)
-Delta |- x ok
+       Delta(S) = Gamma
+    Gamma = Gamma_x; Gamma_y
+         x \in Gamma_x
+-------------------------------- (first pattern : no subscope calling)
+      Delta |- x ok in S
 
-        i = (y:S)x
-Delta(S) = Delta_S_x; Delta_S_y
-      x \in Delta_S_x
--------------------------------  (base case for the second pattern : needed to ensure we cannot apply the above rule)
-       Delta |- i ok
-
+      Delta(S) = Gamma
 Gamma = Gamma_x; Gamma_y
- i = (y1:S1)(y2:S2)i'
- Delta |- (y2:S2)i' ok
-------------------------
-    Delta |- i ok
+       y \in Gamma_y
+    Delta |- x ok in S'
+-------------------------------- (second pattern : subscope calling)
+    Delta |- (y:S').x ok in S
 ```
 
 #### Statements
 ```
-           Gamma = Gamma_x;Gamma_y
-              Delta |- i ok
-             i \notin Gamma_x
- forall j, free_variables(d_j) \in Gamma;Delta
-------------------------------------------------
-Gamma; Delta |- (definition i d_1,...,d_n) ok =>
-            (Gamma_x,i;Gamma_y)
+     Delta = Delta1,S->Gamma,Delta2
+        Gamma = Gamma_x;Gamma_y
+        not (x \in Gamma_x)
+ forall j, \forall i' \in free_variables(d_j), 
+          Delta |- i' ok in S
+ Delta' = Delta1,S->(Gamma_x,x;Gamma_y),Delta2
+----------------------------------------------------
+Delta |- (definition x d_1,...,d_n) ok in S => Delta'
 
-        Gamma = Gamma_x; Gamma_y
-------------------------------------------
- Gamma; Delta |- (call_scope (y:S)) ok =>
-        (Gamma_x; Gamma_y, (y:S))
+        Gamma = Gamma_x;Gamma_y
+          not (y \in Gamma_y)
+ forall j, \forall i' \in free_variables(d_j), 
+          Delta |- i' ok in S
+-----------------------------------------------------------
+Delta |- (definition (y:S).x d_1,...,d_n) ok in S => Delta
+
+    Delta = Delta1,S->(Gamma_x;Gamma_y),Delta2
+ Delta' = Delta1,S->(Gamma_x;Gamma_y,(y:S)),Delta2
+---------------------------------------------------
+ Delta |- (call_scope (y:S)) ok in S =>  Delta'
 ```
 
 #### Scopes
 ```
-Gamma_0; Delta |- stmt ok => Gamma_1
-Gamma_1; Delta |- stmts ok => Gamma_n
+Delta |- stmt ok in S => Delta'
+Delta' |- stmts ok in S => Delta''
 --------------------------------------
-Gamma_0;Delta |- stmt,stmts ok => Gamma_n
+Delta |- stmt,stmts ok in S => Delta''
        
 
-----------------------------------------------------
-Gamma;Delta |- [] ok => Gamma (empty statement list)
+----------------------------- (empty statement list)
+Delta |- [] ok in S => Delta 
+
+Delta |- stmts ok in S => Delta'
+-------------------------------
+Delta |- S : stmts ok => Delta'
 ```
 
-### Execution
+#### Program
+
+```
+Delta |- SDef => Delta'
+Delta' |- SDefs => Delta''
+--------------------------
+Delta |- SDef, SDefs => Delta''
+
+
+------------------------ (no scopes in program)
+Delta |- [] ok => Delta
+
+[] |- SDefs ok => Delta
+---------------------------
+|- Delta SDefs ok => Delta
+
+```
+
+## Execution
 
 ```
 Omega_x := [x -> e]*
