@@ -38,7 +38,7 @@ Incorrect program (using sub-scope variable to define parent scope variable befo
 The variable context:
 
 ```
-Gamma := [i]*;[(y: S)*] 
+Gamma := [x]*;[(y: S)*] 
 
 Delta := [S -> Gamma]*
 ```
