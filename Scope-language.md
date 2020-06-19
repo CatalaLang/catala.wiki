@@ -13,23 +13,22 @@ scope     Sdef := (S : [stmt]*)
 program   p    := [Sdef]* 
 ```
 
+Exemples of programs trying to use or define sub-scopes variables: 
 
 ```
 definition y.foo = [True => 2, ... => y.foobar]
 call (y : S)
-Correct
+Correct program
 
-Inside S:
-  y.foobar = y.foo
 
 call (y : S)
 definition y.foo = 2
-Incorrect
+Incorrect program (defining sub-scope variable after call)
 
 
 definition bar = y.foo
 call (y : S)
-False
+Incorrect program (using sub-scope variable to define parent scope variable before call)
 ````
 
 ### Well-formedness judgement
