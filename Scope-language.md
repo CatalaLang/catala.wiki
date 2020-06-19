@@ -142,17 +142,6 @@ Delta, p, Omega |- stmt ==> Omega
 Delta, p, Omega |- stmts ==> Omega
 ```
 
-#### Program
-```
-[(empty gamma)]; Delta_0 |- stmts ok => Gamma_S
-        Delta_1 = Delta [S -> Gamma_S]
-          Delta_1 |- p ok => Delta_n
------------------------------------------------
-     Delta_0 -> (S : stmts) p ok => Delta_n
-
------------------------
-Delta |- [] ok => Delta
-```
 #### Statement execution
 First, the rules to handle definitions.
 ```
