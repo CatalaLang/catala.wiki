@@ -91,9 +91,9 @@ Delta1,S->(Gamma_x;Gamma_y, y),Delta2 |- i' ok in S
 Delta |- (definition (y:S).x d_1,...,d_n) ok in S => Delta
 
     Delta = Delta1,S->(Gamma_x;Gamma_y),Delta2
- Delta' = Delta1,S->(Gamma_x;Gamma_y,(y:S)),Delta2
+ Delta' = Delta1,S->(Gamma_x;Gamma_y,(y:S')),Delta2
 ---------------------------------------------------
- Delta |- (call_scope (y:S)) ok in S =>  Delta'
+ Delta |- (call_scope (y:S')) ok in S =>  Delta'
 ```
 
 #### Scopes
