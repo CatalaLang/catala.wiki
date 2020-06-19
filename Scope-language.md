@@ -86,9 +86,9 @@ Delta |- (definition x d_1,...,d_n) ok in S => Delta'
         Gamma = Gamma_x;Gamma_y
           not (y \in Gamma_y)
  forall j, \forall i' \in free_variables(d_j), 
-Delta1,S->(Gamma_x;Gamma_y, y),Delta2 |- i' ok in S
+Delta1,S->(Gamma_x;Gamma_y, (y:S')),Delta2 |- i' ok in S
 -----------------------------------------------------------
-Delta |- (definition (y:S).x d_1,...,d_n) ok in S => Delta
+Delta |- (definition (y:S').x d_1,...,d_n) ok in S => Delta
 
     Delta = Delta1,S->(Gamma_x;Gamma_y),Delta2
  Delta' = Delta1,S->(Gamma_x;Gamma_y,(y:S')),Delta2
