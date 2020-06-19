@@ -45,10 +45,10 @@ Delta := [S -> Gamma]*
 
 We refer by `Delta(S)` the `Gamma` such that `Delta = Delta',S->Gamma,Delta''`
 
-The typing judgements:
+The well formedness judgements:
 `Delta |- i ok in S`
 `Delta |- stmt ok in S => Delta'`,
-`Delta |- SDef ok => Delta`, 
+`Delta |- SDef ok => Delta'`, 
 `|- p ok => Delta`.
 
 ### Well-formedness rules
