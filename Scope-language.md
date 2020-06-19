@@ -99,6 +99,20 @@ Gamma_0;Delta |- stmt,stmts ok => Gamma_n
 Gamma;Delta |- [] ok => Gamma (empty statement list)
 ```
 
+### Execution
+
+```
+Omega_x := [x -> e]*
+Omega_y := [y -> Omega]*
+Omega := Omega_x; Omega_y
+```
+One can note `Omega.x` (resp. `Omega.y`) to refer to `Omega_x` (resp `Omega_y`) inside `Omega`
+
+```
+Delta, p, Omega |- stmt ==> Omega
+Delta, p, Omega |- stmts ==> Omega
+```
+
 #### Program
 ```
 [(empty gamma)]; Delta_0 |- stmts ok => Gamma_S
@@ -110,3 +124,43 @@ Gamma;Delta |- [] ok => Gamma (empty statement list)
 -----------------------
 Delta |- [] ok => Delta
 ```
+#### Statement execution
+First, the rules to handle definitions.
+```
+[d1 ... dn] -> e (reduction from the language of expressions)
+------------------------------------------------------------------
+Delta, p, Omega |- definition x [d1 ... dn] ==> Omega.x (x -> e); Omega.y
+
+i = y.x
+Omega' = Omega.y(y)[x -> d1 ... dn]
+-----------------------------------------------------------------------
+Delta, p, Omega |- definition i [d1 ... dn] ==> Omega.x; Omega.y[y -> Omega']
+
+i = y.y'.i'
+p, Omega.y(y) |- definition i [d1 ... dn] ==> Omega'
+--------------------------------------------------------------------
+Delta, p, Omega |- definition i [d1 ... dn] ==> Omega.x; Omega.y[y->Omega']
+```
+
+Then scope call. Let `Theta` a rescheduling operator on a scope definition (`[], Delta |- Theta(Sdef) ok => Gamma`). Let `Merge : p × Omega -> p` which merges recursively the new definitions of `Omega` into `p` (I will need to define it more precisely later).
+
+```
+Omega_S = Omega.y(y)
+p' = Merge(p,Omega_S)
+Sdef = Theta(p'(S)) (p'(S) denotes the block of code corresponding to S)
+[], Delta |- Sdef ok => _ (now everything is in order...)
+Delta, p' |- Sdef ==> Omega' (...so we can compute the subscope y:S)
+Omega_x' = y.(Omega'.x) (prepend the definitions of Omega'.x with y)
+--------------------------------------------------------------------
+Delta, p, Omega |- call_scope (y:S) ==> Omega_x'; Omega_y
+```
+
+#### Scope execution
+```
+Delta, p, Omega_0 |- stmt ==> Omega_1
+Delta, p, Omega_1 |- stmts ==> Omega_n
+-------------------------------------------
+Delta, p, Omega_0 |- stmt stmts ==> Omega_n
+
+-------------------------------
+Delta, p, Omega |- [] ==> Omega (empty statements list)
