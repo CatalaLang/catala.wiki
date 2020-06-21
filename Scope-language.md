@@ -47,8 +47,8 @@ We refer by `Delta(S)` the `Gamma` such that `Delta = Delta',S->Gamma,Delta''`
 
 The well formedness judgements:
 `Delta |- i ok in S`
-`Delta |- stmt ok in S => Delta'`,
-`Delta |- SDef ok => Delta'`, 
+`Delta |- stmt ok in S => Gamma`,
+`Delta |- SDef ok => Delta`,
 `|- p ok => Delta`.
 
 ### Well-formedness rules
@@ -77,9 +77,8 @@ Gamma = Gamma_x; Gamma_y
         not (x \in Gamma_x)
  forall j, \forall i' \in free_variables(d_j), 
           Delta |- i' ok in S
- Delta' = Delta1,S->(Gamma_x,x;Gamma_y),Delta2
-----------------------------------------------------
-Delta |- (definition x d_1,...,d_n) ok in S => Delta'
+-----------------------------------------------------------------
+Delta |- (definition x d_1,...,d_n) ok in S => (Gamma_x,x;Gamma_y)
 
 
       Delta = Delta1,S->Gamma,Delta2
@@ -87,29 +86,29 @@ Delta |- (definition x d_1,...,d_n) ok in S => Delta'
           not (y \in Gamma_y)
  forall j, \forall i' \in free_variables(d_j), 
 Delta1,S->(Gamma_x;Gamma_y, (y:S')),Delta2 |- i' ok in S
------------------------------------------------------------
-Delta |- (definition (y:S').x d_1,...,d_n) ok in S => Delta
+--------------------------------------------------------
+Delta |- (definition (y:S').x d_1,...,d_n) ok in S => Gamma
 
     Delta = Delta1,S->(Gamma_x;Gamma_y),Delta2
- Delta' = Delta1,S->(Gamma_x;Gamma_y,(y:S')),Delta2
----------------------------------------------------
- Delta |- (call_scope (y:S')) ok in S =>  Delta'
+------------------------------------------------------------------
+ Delta |- (call_scope (y:S')) ok in S =>  (Gamma_x;Gamma_y,(y:S'))
 ```
 
 #### Scopes
 ```
-Delta |- stmt ok in S => Delta'
-Delta' |- stmts ok in S => Delta''
+Delta = Delta1,S->_,Delta1
+Delta |- stmt ok in S => Gamma
+Delta1,S->_,Delta2 |- stmts ok in S => Gamma'
 --------------------------------------
-Delta |- stmt,stmts ok in S => Delta''
+Delta |- stmt,stmts ok in S => Gamma'
        
 
 ----------------------------- (empty statement list)
-Delta |- [] ok in S => Delta 
+Delta1,S->Gamma,Delta2 |- [] ok in S => Gamma
 
-Delta |- stmts ok in S => Delta'
+Delta |- stmts ok in S => Gamma
 -------------------------------
-Delta |- S : stmts ok => Delta'
+Delta |- S : stmts ok => Delta,S->Gamma
 ```
 
 #### Program
@@ -120,13 +119,12 @@ Delta' |- SDefs => Delta''
 --------------------------
 Delta |- SDef, SDefs => Delta''
 
-
 ------------------------ (no scopes in program)
 Delta |- [] ok => Delta
 
 [] |- SDefs ok => Delta
 ---------------------------
-|- Delta SDefs ok => Delta
+|- SDefs ok => Delta
 
 ```
 
@@ -134,10 +132,24 @@ Delta |- [] ok => Delta
 
 ```
 Omega_x := [x -> e]*
-Omega_y := [y -> Omega]*
+Omega_y := [y -> Omega_x]*
 Omega := Omega_x; Omega_y
 ```
 One can note `Omega.x` (resp. `Omega.y`) to refer to `Omega_x` (resp `Omega_y`) inside `Omega`
+
+**We need to precise the reduction inside the language of expression** :
+```
+Judgments of the form : Omega |- e -> e
+
+----------------------
+Omega |- x -> Omega(x)
+
+-------------------------
+Omega |- y -> Omega(y)(x)
+
+------------------------- (this one returns the minimal d such that the justification is true)
+Omega |- [d1 ... dn] -> e (and an error if there are none, or if there are conflicts)
+```
 
 ```
 Delta, p, Omega |- stmt ==> Omega
@@ -147,40 +159,39 @@ Delta, p, Omega |- stmts ==> Omega
 #### Statement execution
 First, the rules to handle definitions.
 ```
-[d1 ... dn] -> e (reduction from the language of expressions)
+Omega |- [d1 ... dn] -> e (reduction from the language of expressions)
 ------------------------------------------------------------------
-Delta, p, Omega |- definition x [d1 ... dn] ==> Omega.x (x -> e); Omega.y
+Delta, p, Omega |- definition x [d1 ... dn] ==> Omega.x,x -> e; Omega.y
 
 i = y.x
-Omega' = Omega.y(y)[x -> d1 ... dn]
+Omega' = Omega.y(y),x -> [d1 ... dn]
 -----------------------------------------------------------------------
 Delta, p, Omega |- definition i [d1 ... dn] ==> Omega.x; Omega.y[y -> Omega']
-
-i = y.y'.i'
-p, Omega.y(y) |- definition i [d1 ... dn] ==> Omega'
---------------------------------------------------------------------
-Delta, p, Omega |- definition i [d1 ... dn] ==> Omega.x; Omega.y[y->Omega']
 ```
 
-Then scope call. Let `Theta` a rescheduling operator on a scope definition (`[], Delta |- Theta(Sdef) ok => Gamma`). Let `Merge : p × Omega -> p` which merges recursively the new definitions of `Omega` into `p` (I will need to define it more precisely later).
+Then scope call. Let `Theta` a rescheduling operator on a scope definition (`[], Delta |- Theta(Sdef) ok => Gamma`). Let `Merge : Sdef × Omega -> Sdef` which merges the new definitions of `Omega` into `p` (I will need to define it more precisely later).
 
 ```
 Omega_S = Omega.y(y)
-p' = Merge(p,Omega_S)
-Sdef = Theta(p'(S)) (p'(S) denotes the block of code corresponding to S)
-[], Delta |- Sdef ok => _ (now everything is in order...)
-Delta, p' |- Sdef ==> Omega' (...so we can compute the subscope y:S)
+Sdef = Theta(Merge(p(S),Omega_S))     (p(S) denotes the block of code corresponding to S)
+p' = p[S -> Sdef]  (read this as "p in which S is assigned Sdef")
+|- p' ok => _ (now everything is in order...)
+p' |- Sdef ==> Omega' (...so we can compute the subscope y:S)
 Omega_x' = y.(Omega'.x) (prepend the definitions of Omega'.x with y)
 --------------------------------------------------------------------
-Delta, p, Omega |- call_scope (y:S) ==> Omega_x'; Omega_y
+p, Omega |- call_scope (y:S) ==> Omega_x'; Omega_y
 ```
 
 #### Scope execution
 ```
-Delta, p, Omega_0 |- stmt ==> Omega_1
-Delta, p, Omega_1 |- stmts ==> Omega_n
--------------------------------------------
-Delta, p, Omega_0 |- stmt stmts ==> Omega_n
+  p, Omega |- stmt ==> Omega'
+ p, Omega' |- stmts ==> Omega''
+----------------------------------
+p, Omega |- stmt stmts ==> Omega''
 
--------------------------------
-Delta, p, Omega |- [] ==> Omega (empty statements list)
+-------------------------------------------------------
+p, Omega |- [] ==> Omega (empty statements list)
+
+p, [(empty omega)] |- stmts ==> Omega
+-------------------------------------
+     p |- (S : stmts) ==> Omega
