@@ -169,7 +169,7 @@ Omega' = Omega.y(y),x -> [d1 ... dn]
 Delta, p, Omega |- definition i [d1 ... dn] ==> Omega.x; Omega.y[y -> Omega']
 ```
 
-Then scope call. Let `Theta` a rescheduling operator on a scope definition (`[], Delta |- Theta(Sdef) ok => Gamma`). Let `Merge : Sdef × Omega -> Sdef` which merges the new definitions of `Omega` into `p` (I will need to define it more precisely later).
+Then scope call. Let `Theta` a rescheduling operator on a scope definition (`[], Delta |- Theta(Sdef) ok => Gamma`). Let `Merge : Sdef × Omega_x -> Sdef` which merges the new definitions of `Omega_x` into `p` (I will need to define it more precisely later).
 
 ```
 Omega_S = Omega.y(y)
